@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>📚 متتبع الدراسة المتقدم — نظام المذاكرة الذكي</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --primary-color: #4361ee;
+      --secondary-color: #3f37c9;
+      --success-color: #4cc9f0;
+      --warning-color: #f72585;
+      --danger-color: #7209b7;
+      --light-color: #f8f9fa;
+      --dark-color: #212529;
+      --physics-color: #ff6b6b;
+      --chemistry-color: #4ecdc4;
+      --biology-color: #45b7d1;
+      --arabic-color: #96ceb4;
+      --english-color: #feca57;
+      --geology-color: #ff9ff3;
+    }
+
+    [data-theme="dark"] {
+      --bg-color: #0f172a;
+      --text-color: #f1f5f9;
+      --card-bg: #1e293b;
+      --border-color: #334155;
+      --header-bg: #1e293b;
+    }
+
+    [data-theme="light"] {
+      --bg-color: #f0f4f8;
+      --text-color: #1e293b;
+      --card-bg: #ffffff;
+      --border-color: #e2e8f0;
+      --header-bg: #4361ee;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: var(--bg-color);
+      color: var(--text-color);
+      font-family: 'Tajawal', 'Cairo', sans-serif;
+      padding: 0;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .app-header {
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+      color: white;
+      padding: 1.5rem 0;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      margin-bottom: 2rem;
+    }
+
+    .app-title {
+      font-weight: 800;
+      font-size: 2.2rem;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .app-subtitle {
+      font-size: 1.1rem;
+      opacity: 0.9;
+    }
+
+    .card-custom {
+      background: var(--card-bg);
+      border-radius: 16px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.08);
+      border: 1px solid var(--border-color);
+      transition: all 0.3s ease;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+
+    .card-custom:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 20px rgba(0,0,0,0.12);
+    }
+
+    .card-header-custom {
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+      color: white;
+      padding: 1rem 1.5rem;
+      border-bottom: none;
+      font-weight: 700;
+    }
+
+    .lesson-done { 
+      text-decoration: line-through; 
+      opacity: 0.7; 
+      background-color: rgba(25, 135, 84, 0.08) !important;
+    }
+
+    .timer { 
+      font-weight: bold; 
+      color: var(--primary-color);
+      font-family: 'Courier New', monospace;
+      font-size: 1.1rem;
+    }
+
+    .focus-overlay { 
+      position: fixed; 
+      inset: 0; 
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: white; 
+      display: none; 
+      justify-content: center; 
+      align-items: center; 
+      flex-direction: column; 
+      z-index: 1000; 
+      backdrop-filter: blur(10px);
+      padding: 2rem;
+    }
+
+    .star { 
+      cursor: pointer; 
+      color: gold; 
+      font-size: 1.3rem; 
+      transition: transform 0.2s;
+      text-shadow: 0 0 5px rgba(255,215,0,0.5);
+    }
+
+    .star:hover {
+      transform: scale(1.3);
+    }
+
+    .quote-box { 
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+      color: white;
+      border-radius: 16px; 
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1); 
+      padding: 1.5rem; 
+      margin-bottom: 1.5rem; 
+      font-size: 1.2rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .quote-box::before {
+      content: "\201C";
+      font-size: 5rem;
+      position: absolute;
+      top: -10px;
+      left: 10px;
+      opacity: 0.2;
+      font-family: serif;
+    }
+
+    .btn { 
+      font-size: 1rem; 
+      border-radius: 12px;
+      padding: 0.75rem 1.5rem;
+      transition: all 0.3s ease;
+      font-weight: 600;
+      border: none;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+
+    .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, var(--success-color), #4895ef);
+    }
+
+    .btn-warning {
+      background: linear-gradient(135deg, var(--warning-color), #b5179e);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, var(--danger-color), #560bad);
+    }
+
+    .stats-card {
+      text-align: center;
+      padding: 1.5rem;
+      border-radius: 16px;
+      background: var(--card-bg);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      transition: transform 0.3s ease;
+    }
+
+    .stats-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .stats-number {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--primary-color);
+      line-height: 1;
+    }
+
+    .stats-label {
+      font-size: 1rem;
+      color: var(--text-color);
+      opacity: 0.8;
+      margin-top: 0.5rem;
+    }
+
+    .achievement-badge {
+      display: inline-flex;
+      align-items: center;
+      background: linear-gradient(135deg, var(--warning-color), #b5179e);
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      margin: 0.25rem;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+
+    .achievement-badge.locked {
+      background: var(--border-color);
+      color: var(--text-color);
+      opacity: 0.6;
+    }
+
+    .notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 1rem 1.5rem;
+      background: linear-gradient(135deg, var(--success-color), #4895ef);
+      color: white;
+      border-radius: 12px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+      z-index: 1050;
+      display: none;
+      animation: slideIn 0.5s ease;
+      max-width: 350px;
+      font-weight: 600;
+    }
+
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    .floating-btn {
+      position: fixed;
+      bottom: 30px;
+      left: 30px;
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.8rem;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+      z-index: 100;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: none;
+    }
+
+    .floating-btn:hover {
+      transform: scale(1.1) rotate(90deg);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+
+    .lesson-item {
+      transition: all 0.3s ease;
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .lesson-item:hover {
+      background-color: rgba(67, 97, 238, 0.05);
+    }
+
+    .lesson-item:last-child {
+      border-bottom: none;
+    }
+
+    .focus-quote {
+      font-size: 1.5rem;
+      text-align: center;
+      margin-bottom: 2rem;
+      font-style: italic;
+      max-width: 600px;
+      line-height: 1.8;
+    }
+
+    .category-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.4rem 1rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      margin-right: 0.75rem;
+      font-weight: 600;
+      color: white;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .category-physics { background: var(--physics-color); }
+    .category-chemistry { background: var(--chemistry-color); }
+    .category-biology { background: var(--biology-color); }
+    .category-arabic { background: var(--arabic-color); }
+    .category-english { background: var(--english-color); }
+    .category-geology { background: var(--geology-color); }
+
+    .search-container {
+      position: relative;
+      max-width: 300px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--secondary-color);
+      z-index: 5;
+    }
+
+    .time-input {
+      max-width: 140px;
+    }
+
+    .motivation-box {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      text-align: center;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .motivation-box::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0,0 L100,0 L100,100 Z" fill="rgba(255,255,255,0.1)"/></svg>');
+      background-size: cover;
+    }
+
+    .time-estimate {
+      background: rgba(255,255,255,0.15);
+      border-radius: 12px;
+      padding: 1rem;
+      margin-top: 1rem;
+      backdrop-filter: blur(5px);
+    }
+
+    .progress-ring {
+      transform: rotate(-90deg);
+    }
+
+    .progress-ring-circle {
+      transition: stroke-dashoffset 0.3s;
+      transform: rotate(90deg);
+      transform-origin: 50% 50%;
+    }
+
+    .subject-progress {
+      margin-top: 1rem;
+    }
+
+    .progress-bar-custom {
+      height: 10px;
+      border-radius: 5px;
+      background: var(--border-color);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 5px;
+      transition: width 0.5s ease;
+    }
+
+    .nav-tabs-custom {
+      border-bottom: 2px solid var(--border-color);
+    }
+
+    .nav-tabs-custom .nav-link {
+      border: none;
+      border-radius: 10px 10px 0 0;
+      font-weight: 600;
+      color: var(--text-color);
+      padding: 0.75rem 1.5rem;
+      transition: all 0.3s ease;
+    }
+
+    .nav-tabs-custom .nav-link.active {
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+      color: white;
+      box-shadow: 0 -4px 6px rgba(0,0,0,0.1);
+    }
+
+    .nav-tabs-custom .nav-link:hover {
+      background: rgba(67, 97, 238, 0.1);
+    }
+
+    .focus-timer {
+      font-size: 5rem;
+      font-weight: 800;
+      font-family: 'Courier New', monospace;
+      text-shadow: 0 0 20px rgba(67, 97, 238, 0.5);
+      margin: 1.5rem 0;
+    }
+
+    .study-streak {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 1rem 0;
+    }
+
+    .streak-day {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      margin: 0 5px;
+      background: var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: bold;
+    }
+
+    .streak-day.active {
+      background: linear-gradient(135deg, var(--success-color), #4895ef);
+      color: white;
+      box-shadow: 0 0 10px rgba(76, 201, 240, 0.5);
+    }
+
+    @media (max-width: 768px) {
+      .app-title {
+        font-size: 1.8rem;
+      }
+      
+      .focus-timer {
+        font-size: 3rem;
+      }
+      
+      .btn {
+        padding: 0.6rem 1.2rem;
+        font-size: 0.9rem;
+      }
+      
+      .stats-number {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+<body data-theme="light">
+  <div class="notification" id="notification"></div>
+
+  <div class="floating-btn" id="quickAddBtn" title="إضافة درس سريع">
+    <i class="fas fa-plus"></i>
+  </div>
+
+  <div class="app-header">
+    <div class="container">
+      <div class="row align-items-center">
+        <div class="col-md-8">
+          <h1 class="app-title">📚 متتبع الدراسة المتقدم</h1>
+          <p class="app-subtitle">نظام المذاكرة الذكي - نظم وقتك وارتقِ بمستواك</p>
+        </div>
+        <div class="col-md-4 text-md-end">
+          <button id="darkMode" class="btn btn-light">
+            <i class="fas fa-moon"></i> الوضع الليلي
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- قسم العبارات التحفيزية -->
+    <div class="motivation-box">
+      <h4><i class="fas fa-bullhorn me-2"></i>عبارة تحفيزية</h4>
+      <p id="motivationText">"النجاح هو مجموع الجهود الصغيرة المتكررة يوماً بعد يوم."</p>
+      <button id="newMotivation" class="btn btn-light btn-sm mt-2">
+        <i class="fas fa-sync-alt"></i> عبارة جديدة
+      </button>
+    </div>
+
+    <div class="row mb-4">
+      <div class="col-md-8">
+        <div class="quote-box">
+          <blockquote id="quote">"كل دقيقة تذاكر فيها اليوم تختصر ساعات من تعب الغد."</blockquote>
+          <button id="newQuote" class="btn btn-light btn-sm mt-2">✨ اقتباس جديد</button>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="stats-card">
+          <h5 class="text-center mb-3">إحصائيات سريعة</h5>
+          <div class="row text-center">
+            <div class="col-4">
+              <div class="stats-number" id="totalLessons">0</div>
+              <div class="stats-label">إجمالي الدروس</div>
+            </div>
+            <div class="col-4">
+              <div class="stats-number" id="completedLessons">0</div>
+              <div class="stats-label">مكتملة</div>
+            </div>
+            <div class="col-4">
+              <div class="stats-number" id="totalTime">00:00</div>
+              <div class="stats-label">إجمالي الوقت</div>
+            </div>
+          </div>
+          <div class="study-streak mt-3">
+            <div class="streak-day active">١</div>
+            <div class="streak-day active">٢</div>
+            <div class="streak-day">٣</div>
+            <div class="streak-day">٤</div>
+            <div class="streak-day">٥</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-custom">
+      <div class="card-header-custom">
+        <h5 class="mb-0"><i class="fas fa-tasks me-2"></i>إدارة الدروس والمواد</h5>
+      </div>
+      <div class="card-body p-4">
+        <div class="input-group mb-4">
+          <input type="text" id="lessonInput" class="form-control" placeholder="اسم الدرس أو الموضوع">
+          <select id="categorySelect" class="form-select w-auto">
+            <option value="فيزياء" data-color="physics">فيزياء</option>
+            <option value="كيمياء" data-color="chemistry">كيمياء</option>
+            <option value="أحياء" data-color="biology">أحياء</option>
+            <option value="عربي" data-color="arabic">عربي</option>
+            <option value="انجليزي" data-color="english">انجليزي</option>
+            <option value="جيولوجيا" data-color="geology">جيولوجيا</option>
+          </select>
+          <input type="number" id="timeEstimate" class="form-control time-input" placeholder="الوقت المتوقع (دقائق)">
+          <button id="addLesson" class="btn btn-primary">إضافة الدرس</button>
+        </div>
+
+        <div class="d-flex justify-content-between mb-3 flex-wrap">
+          <div class="d-flex mb-2">
+            <button class="btn btn-sm btn-outline-primary me-2 active" id="filterAll">الكل</button>
+            <button class="btn btn-sm btn-outline-primary me-2" id="filterActive">قيد الدراسة</button>
+            <button class="btn btn-sm btn-outline-primary" id="filterCompleted">مكتملة</button>
+          </div>
+          <div class="search-container mb-2">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" id="searchInput" class="form-control form-control-sm ps-4" placeholder="ابحث في الدروس...">
+          </div>
+        </div>
+
+        <ul id="lessonList" class="list-group list-group-flush"></ul>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6">
+        <div class="card-custom">
+          <div class="card-header-custom">
+            <h5 class="mb-0"><i class="fas fa-chart-pie me-2"></i>تقدم الدراسة</h5>
+          </div>
+          <div class="card-body">
+            <canvas id="progressChart" height="250"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card-custom">
+          <div class="card-header-custom">
+            <h5 class="mb-0"><i class="fas fa-trophy me-2"></i>إنجازاتي</h5>
+          </div>
+          <div class="card-body">
+            <div id="achievementsList" class="text-center">
+              <!-- سيتم ملؤها ديناميكيًا -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-custom mt-4">
+      <div class="card-header-custom">
+        <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>تقدم المواد الدراسية</h5>
+      </div>
+      <div class="card-body">
+        <div id="subjectsProgress">
+          <!-- سيتم ملؤها ديناميكيًا -->
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center my-5">
+      <button id="exportData" class="btn btn-success me-2">
+        <i class="fas fa-file-export"></i> تصدير البيانات
+      </button>
+      <button id="importData" class="btn btn-info me-2">
+        <i class="fas fa-file-import"></i> استيراد البيانات
+      </button>
+      <button id="clearAll" class="btn btn-danger">
+        <i class="fas fa-trash"></i> حذف الكل
+      </button>
+    </div>
+  </div>
+
+  <div id="focusMode" class="focus-overlay">
+    <div class="text-center">
+      <h2>🚀 وضع التركيز المكثف</h2>
+      <div class="focus-quote" id="focusQuote">ركز على ما تريد إنجازه وليس على ما تخشى فقده</div>
+      <div id="focusTimer" class="focus-timer">00:00:00</div>
+      <div class="mb-4">
+        <button id="pauseResume" class="btn btn-warning me-2">
+          <i class="fas fa-pause"></i> إيقاف
+        </button>
+        <button id="exitFocus" class="btn btn-danger">
+          <i class="fas fa-times"></i> إنهاء الجلسة
+        </button>
+      </div>
+      <div class="mt-4">
+        <h4>الدرس الحالي: <span id="currentLessonName"></span></h4>
+        <div class="time-estimate">
+          <p>الوقت المتوقع: <span id="estimatedTime">--:--</span></p>
+          <p>الوقت المتبقي: <span id="remainingTime">--:--</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- نموذج الإضافة السريعة -->
+  <div class="modal fade" id="quickAddModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">إضافة درس سريع</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="text" id="quickLessonInput" class="form-control mb-2" placeholder="اسم الدرس">
+          <input type="number" id="quickTimeEstimate" class="form-control" placeholder="الوقت المتوقع (دقائق)">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+          <button type="button" class="btn btn-primary" id="quickAddConfirm">إضافة</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // البيانات والمتغيرات
+    const quotes = [
+      'ابدأ بخطوة، حتى لو صغيرة — المهم أن تبدأ.',
+      'تركيزك هو سلاحك، لا تفرط فيه.',
+      'اليوم تتعب لتعيش الغد براحة.',
+      'المثابرة ليست خيارًا بل أسلوب حياة.',
+      'تعلم كيف تتحدى نفسك لا ظروفك.',
+      'العقل المتحفز لا يعرف المستحيل.',
+      'تكرار صغير يوميًا يخلق إنجازًا كبيرًا.',
+      'لا تؤجل عمل اليوم إلى الغد، فالوقت كالسيف إن لم تقطعه قطعك.',
+      'النجاح هو مجموع الجهود الصغيرة المتكررة يوماً بعد يوم.',
+      'العلم نور والجهل ظلام.'
+    ];
+
+    const motivationQuotes = [
+      'مستقبلك يبدأ من اليوم، لا تؤجل النجاح!',
+      'التميز ليس صدفة، بل هو نتيجة التزام وعمل وجهد.',
+      'لا تنتظر الظروف المثالية، اصنعها بنفسك.',
+      'النجاح رحلة وليس وجهة، استمتع بكل خطوة.',
+      'التحديات هي ما تجعل الحياة مثيرة للاهتمام.',
+      'لا يوجد مصعد للنجاح، يجب أن تستخدم الدرج.',
+      'أنت أقوى مما تعتقد، تستطيع أكثر مما تتخيل.',
+      'النجاح يحققه فقط الذين يواصلون المحاولة.',
+      'لا يوجد شيء مستحيل، الكلمة نفسها تقول (أنا ممكن).',
+      'الطموح هو الطريق إلى النجاح، والمثابرة هي السيارة التي توصلك.',
+      'لا تقارن نفسك بالآخرين، قارن نفسك بما كنت عليه بالأمس.',
+      'الفشل مجرد فرصة للبدء من جديد، ولكن هذه المرة بذكاء أكبر.',
+      'النجاح هو أن تنتقل من فشل إلى فشل دون أن تفقد حماسك.',
+      'لا تيأس، فعادة ما يكون آخر مفتاح في مجموعة المفاتيح هو المناسب.',
+      'التميز ليس فعلًا بل عادة، أنت ما تكرره يوميًا.',
+      'النجاح لا يحتاج إلى أجنحة، لكنه يحتاج إلى إرادة تطير بها.',
+      'لا تنتظر الفرصة، اصنعها بنفسك.',
+      'النجاح 1% موهبة و 99% جهد ومثابرة.',
+      'لا يوجد طريق مختصر للنجاح، المثابرة هي السر.',
+      'النجاح يحققه الذين يواصلون المحاولة عندما يشعر الآخرون بالإرهاق.'
+    ];
+
+    const focusQuotes = [
+      'ركز على ما تريد إنجازه وليس على ما تخشى فقده',
+      'التركيز هو سر القوة',
+      'لا يوجد شيء يمكن أن يحول بينك وبين النجاح سوى نفسك',
+      'النجاح هو الانتقال من فشل إلى فشل دون فقدان الحماس',
+      'التركيز يجعل المستحيل ممكنًا',
+      'عندما تركز على الخير، يزداد الخير في حياتك',
+      'التركيز هو البوابة إلى كل الإنجازات العظيمة',
+      'لا يمكنك الاعتماد على عينيك عندما تكون مخيلتك خارج نطاق التركيز',
+      'التركيز هو تحديد الأهداف ورفض السماح لأي شيء بإبعادك عنها',
+      'النجاح يأتي من التركيز والجهد والمثابرة'
+    ];
+
+    const achievements = [
+      { id: 1, name: "المبتدئ", desc: "أضف أول درس", earned: false, icon: "fas fa-seedling" },
+      { id: 2, name: "المنتج", desc: "أكمل 5 دروس", earned: false, icon: "fas fa-bolt" },
+      { id: 3, name: "المجتهد", desc: "أكمل 10 دروس", earned: false, icon: "fas fa-brain" },
+      { id: 4, name: "المثابر", desc: "ادرس لمدة ساعة متواصلة", earned: false, icon: "fas fa-hourglass-half" },
+      { id: 5, name: "المنظم", desc: "صنّف جميع الدروس", earned: false, icon: "fas fa-tasks" },
+      { id: 6, name: "الفيزيائي", desc: "أكمل 3 دروس فيزياء", earned: false, icon: "fas fa-atom" },
+      { id: 7, name: "الكيميائي", desc: "أكمل 3 دروس كيمياء", earned: false, icon: "fas fa-flask" },
+      { id: 8, name: "عالم الأحياء", desc: "أكمل 3 دروس أحياء", earned: false, icon: "fas fa-dna" }
+    ];
+
+    const subjects = [
+      { name: "فيزياء", color: "physics", completed: 0, total: 0 },
+      { name: "كيمياء", color: "chemistry", completed: 0, total: 0 },
+      { name: "أحياء", color: "biology", completed: 0, total: 0 },
+      { name: "عربي", color: "arabic", completed: 0, total: 0 },
+      { name: "انجليزي", color: "english", completed: 0, total: 0 },
+      { name: "جيولوجيا", color: "geology", completed: 0, total: 0 }
+    ];
+
+    let lessons = JSON.parse(localStorage.getItem('lessons') || '[]');
+    let timerInterval, seconds = 0, isPaused = false, currentLessonIndex = -1;
+    let currentFilter = 'all';
+    let currentSearch = '';
+
+    // وظائف المساعدة
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[m]));
+    }
+
+    function showNotification(message, type = 'success') {
+      const notification = document.getElementById('notification');
+      notification.textContent = message;
+      notification.style.display = 'block';
+      notification.className = 'notification';
+      
+      if (type === 'success') {
+        notification.style.background = 'linear-gradient(135deg, var(--success-color), #4895ef)';
+      } else if (type === 'warning') {
+        notification.style.background = 'linear-gradient(135deg, var(--warning-color), #b5179e)';
+      } else if (type === 'danger') {
+        notification.style.background = 'linear-gradient(135deg, var(--danger-color), #560bad)';
+      }
+      
+      setTimeout(() => {
+        notification.style.display = 'none';
+      }, 3000);
+    }
+
+    function formatTime(totalSeconds) {
+      const h = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+      const m = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+      const s = String(totalSeconds % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
+    function formatMinutes(minutes) {
+      const h = Math.floor(minutes / 60);
+      const m = minutes % 60;
+      return `${h > 0 ? h + 'س ' : ''}${m}د`;
+    }
+
+    function calculateTotalTime() {
+      let totalSeconds = 0;
+      lessons.forEach(lesson => {
+        if (lesson.time && lesson.time !== '00:00:00') {
+          const parts = lesson.time.split(':');
+          totalSeconds += parseInt(parts[0]) * 3600 + parseInt(parts[1]) * 60 + parseInt(parts[2]);
+        }
+      });
+      
+      const h = Math.floor(totalSeconds / 3600);
+      const m = Math.floor((totalSeconds % 3600) / 60);
+      return `${h} س ${m} د`;
+    }
+
+    function updateStats() {
+      const total = lessons.length;
+      const completed = lessons.filter(l => l.done).length;
+      const totalTime = calculateTotalTime();
+      
+      document.getElementById('totalLessons').textContent = total;
+      document.getElementById('completedLessons').textContent = completed;
+      document.getElementById('totalTime').textContent = totalTime;
+    }
+
+    function updateSubjectsProgress() {
+      // إعادة تعيين العد
+      subjects.forEach(subject => {
+        subject.completed = 0;
+        subject.total = 0;
+      });
+      
+      // حساب التقدم لكل مادة
+      lessons.forEach(lesson => {
+        const subject = subjects.find(s => s.name === lesson.category);
+        if (subject) {
+          subject.total++;
+          if (lesson.done) subject.completed++;
+        }
+      });
+      
+      // عرض التقدم
+      const subjectsProgress = document.getElementById('subjectsProgress');
+      subjectsProgress.innerHTML = '';
+      subjects.forEach(subject => {
+        if (subject.total > 0) {
+          const percentage = Math.round((subject.completed / subject.total) * 100);
+          const progressBar = document.createElement('div');
+          progressBar.className = 'subject-progress mb-3';
+          progressBar.innerHTML = `
+            <div class="d-flex justify-content-between mb-1">
+              <span class="category-badge category-${subject.color}">${subject.name}</span>
+              <span>${subject.completed}/${subject.total} (${percentage}%)</span>
+            </div>
+            <div class="progress-bar-custom">
+              <div class="progress-fill" style="width: ${percentage}%; background: var(--${subject.color}-color);"></div>
+            </div>
+          `;
+          subjectsProgress.appendChild(progressBar);
+        }
+      });
+      
+      if (subjectsProgress.innerHTML === '') {
+        subjectsProgress.innerHTML = '<p class="text-center text-muted">لا توجد دروس مضافة بعد</p>';
+      }
+    }
+
+    function checkAchievements() {
+      const totalLessons = lessons.length;
+      const completedLessons = lessons.filter(l => l.done).length;
+      const allCategorized = lessons.every(l => l.category && l.category !== 'عام');
+      
+      // إحصاء الدروس المكتملة لكل مادة
+      const physicsCompleted = lessons.filter(l => l.category === 'فيزياء' && l.done).length;
+      const chemistryCompleted = lessons.filter(l => l.category === 'كيمياء' && l.done).length;
+      const biologyCompleted = lessons.filter(l => l.category === 'أحياء' && l.done).length;
+      
+      // إنجاز المبتدئ
+      if (totalLessons >= 1 && !achievements[0].earned) {
+        achievements[0].earned = true;
+        showNotification(`🎉 لقد كسبت إنجاز "${achievements[0].name}"!`, 'warning');
+      }
+      
+      // إنجاز المنتج
+      if (completedLessons >= 5 && !achievements[1].earned) {
+        achievements[1].earned = true;
+        showNotification(`🎉 لقد كسبت إنجاز "${achievements[1].name}"!`, 'warning');
+      }
+      
+      // إنجاز المجتهد
+      if (completedLessons >= 10 && !achievements[2].earned) {
+        achievements[2].earned = true;
+        showNotification(`🎉 لقد كسبت إنجاز "${achievements[2].name}"!`, 'warning');
+      }
+      
+      // إنجاز المنظم
+      if (allCategorized && !achievements[4].earned) {
+        achievements[4].earned = true;
+        showNotification(`🎉 لقد كسبت إنجاز "${achievements[4].name}"!`, 'warning');
+      }
+      
+      // إنجاز الفيزيائي
+      if (physicsCompleted >= 3 && !achievements[5].earned) {
+        achievements[5].earned = true;
+        showNotification(`🎉 لقد كسبت إنجاز "${achievements[5].name}"!`, 'warning');
+      }
+      
+      // إنجاز الكيميائي
+      if (chemistryCompleted >= 3 && !achievements[6].earned) {
+        achievements[6].earned = true;
+        showNotification(`🎉 لقد كسبت إنجاز "${achievements[6].name}"!`, 'warning');
+      }
+      
+      // إنجاز عالم الأحياء
+      if (biologyCompleted >= 3 && !achievements[7].earned) {
+        achievements[7].earned = true;
+        showNotification(`🎉 لقد كسبت إنجاز "${achievements[7].name}"!`, 'warning');
+      }
+      
+      renderAchievements();
+    }
+
+    function renderAchievements() {
+      const achievementsList = document.getElementById('achievementsList');
+      achievementsList.innerHTML = '';
+      achievements.forEach(achievement => {
+        const badge = document.createElement('div');
+        badge.className = `achievement-badge ${achievement.earned ? '' : 'locked'}`;
+        badge.innerHTML = `
+          <i class="${achievement.icon} me-2"></i>
+          <div class="text-start">
+            <div><strong>${achievement.name}</strong></div>
+            <small>${achievement.desc}</small>
+          </div>
+        `;
+        achievementsList.appendChild(badge);
+      });
+    }
+
+    // الوظائف الرئيسية
+    function render() {
+      const lessonList = document.getElementById('lessonList');
+      lessonList.innerHTML = '';
+      
+      let filteredLessons = lessons;
+      
+      // التصفية حسب الحالة
+      if (currentFilter === 'active') {
+        filteredLessons = lessons.filter(l => !l.done);
+      } else if (currentFilter === 'completed') {
+        filteredLessons = lessons.filter(l => l.done);
+      }
+      
+      // البحث
+      if (currentSearch) {
+        filteredLessons = filteredLessons.filter(l => 
+          l.name.toLowerCase().includes(currentSearch.toLowerCase()) ||
+          (l.category && l.category.toLowerCase().includes(currentSearch.toLowerCase()))
+        );
+      }
+      
+      if (filteredLessons.length === 0) {
+        const li = document.createElement('li');
+        li.className = 'list-group-item text-center text-muted py-4';
+        li.innerHTML = `
+          <i class="fas fa-inbox fa-2x mb-2"></i>
+          <div>${currentSearch ? 'لا توجد دروس تطابق بحثك' : 'لا توجد دروس مضافة بعد'}</div>
+        `;
+        lessonList.appendChild(li);
+      } else {
+        filteredLessons.forEach((lesson, i) => {
+          const originalIndex = lessons.findIndex(l => l.id === lesson.id);
+          const li = document.createElement('li');
+          li.className = `list-group-item lesson-item d-flex justify-content-between align-items-center ${lesson.done ? 'lesson-done' : ''}`;
+          
+          const stars = Array.from({length:5},(_,j)=>`
+            <span class="star" onclick="rateLesson(${originalIndex},${j+1})">
+              ${j<lesson.rate?'★':'☆'}
+            </span>
+          `).join('');
+          
+          const timeEstimateText = lesson.timeEstimate ? 
+            `<small class="text-muted">(متوقع: ${formatMinutes(lesson.timeEstimate)})</small>` : '';
+          
+          const categoryColor = subjects.find(s => s.name === lesson.category)?.color || 'primary';
+          
+          li.innerHTML = `
+            <div class="d-flex align-items-center">
+              <span class="category-badge category-${categoryColor}">${lesson.category || 'عام'}</span>
+              <div>
+                <div class="fw-bold">${escapeHtml(lesson.name)}</div>
+                ${timeEstimateText}
+              </div>
+            </div>
+            <div class="d-flex align-items-center">
+              <span class="timer me-3">${lesson.time || '00:00:00'}</span>
+              <button class="btn btn-sm btn-outline-primary me-2" onclick="startLesson(${originalIndex})">
+                <i class="fas fa-play"></i>
+              </button>
+              <button class="btn btn-sm btn-success me-2" onclick="finishLesson(${originalIndex})">
+                <i class="fas fa-check"></i>
+              </button>
+              <button class="btn btn-sm btn-outline-danger" onclick="deleteLesson(${originalIndex})">
+                <i class="fas fa-trash"></i>
+              </button>
+              <span class="ms-2">${stars}</span>
+            </div>
+          `;
+          lessonList.appendChild(li);
+        });
+      }
+      
+      updateChart();
+      updateStats();
+      updateSubjectsProgress();
+      checkAchievements();
+      localStorage.setItem('lessons', JSON.stringify(lessons));
+    }
+
+    function addLesson() {
+      const name = document.getElementById('lessonInput').value.trim();
+      const category = document.getElementById('categorySelect').value;
+      const timeEstimateValue = parseInt(document.getElementById('timeEstimate').value) || 0;
+      
+      if (!name) {
+        showNotification('يرجى إدخال اسم الدرس', 'danger');
+        return;
+      }
+      
+      const newLesson = {
+        id: Date.now(),
+        name,
+        category,
+        timeEstimate: timeEstimateValue,
+        done: false,
+        time: '00:00:00',
+        rate: 0,
+        createdAt: new Date().toISOString()
+      };
+      
+      lessons.push(newLesson);
+      document.getElementById('lessonInput').value = '';
+      document.getElementById('timeEstimate').value = '';
+      render();
+      showNotification('تم إضافة الدرس بنجاح');
+    }
+
+    function quickAddLesson() {
+      const name = document.getElementById('quickLessonInput').value.trim();
+      const timeEstimateValue = parseInt(document.getElementById('quickTimeEstimate').value) || 0;
+      
+      if (!name) {
+        showNotification('يرجى إدخال اسم الدرس', 'danger');
+        return;
+      }
+      
+      const newLesson = {
+        id: Date.now(),
+        name,
+        category: 'فيزياء',
+        timeEstimate: timeEstimateValue,
+        done: false,
+        time: '00:00:00',
+        rate: 0,
+        createdAt: new Date().toISOString()
+      };
+      
+      lessons.push(newLesson);
+      document.getElementById('quickLessonInput').value = '';
+      document.getElementById('quickTimeEstimate').value = '';
+      bootstrap.Modal.getInstance(document.getElementById('quickAddModal')).hide();
+      render();
+      showNotification('تم إضافة الدرس بنجاح');
+    }
+
+    function deleteLesson(i) {
+      if (confirm('هل أنت متأكد من حذف هذا الدرس؟')) {
+        lessons.splice(i, 1);
+        render();
+        showNotification('تم حذف الدرس بنجاح');
+      }
+    }
+
+    function finishLesson(i) {
+      lessons[i].done = true;
+      lessons[i].completedAt = new Date().toISOString();
+      render();
+      showNotification('تهانينا! لقد أكملت الدرس بنجاح');
+    }
+
+    function rateLesson(i, rating) {
+      lessons[i].rate = rating;
+      render();
+      showNotification('تم تقييم الدرس بنجاح');
+    }
+
+    function startLesson(i) {
+      currentLessonIndex = i;
+      document.getElementById('focusMode').style.display = 'flex';
+      seconds = 0;
+      isPaused = false;
+      document.getElementById('pauseResume').innerHTML = '<i class="fas fa-pause"></i> إيقاف';
+      document.getElementById('currentLessonName').textContent = lessons[i].name;
+      document.getElementById('focusQuote').textContent = focusQuotes[Math.floor(Math.random() * focusQuotes.length)];
+      
+      // تحديث الوقت المتوقع والمتبقي
+      const estimatedMinutes = lessons[i].timeEstimate || 0;
+      document.getElementById('estimatedTime').textContent = formatMinutes(estimatedMinutes);
+      updateRemainingTime(estimatedMinutes);
+      
+      clearInterval(timerInterval);
+      timerInterval = setInterval(updateTimer, 1000);
+    }
+
+    function updateTimer() {
+      if (!isPaused) {
+        seconds++;
+        document.getElementById('focusTimer').textContent = formatTime(seconds);
+        
+        // تحديث الوقت المتبقي
+        const estimatedMinutes = lessons[currentLessonIndex].timeEstimate || 0;
+        updateRemainingTime(estimatedMinutes);
+      }
+    }
+
+    function updateRemainingTime(estimatedMinutes) {
+      if (estimatedMinutes > 0) {
+        const estimatedSeconds = estimatedMinutes * 60;
+        const remainingSeconds = Math.max(0, estimatedSeconds - seconds);
+        const h = Math.floor(remainingSeconds / 3600);
+        const m = Math.floor((remainingSeconds % 3600) / 60);
+        const s = remainingSeconds % 60;
+        document.getElementById('remainingTime').textContent = `${h > 0 ? h + ':' : ''}${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+      } else {
+        document.getElementById('remainingTime').textContent = '--:--';
+      }
+    }
+
+    function pauseResumeTimer() {
+      isPaused = !isPaused;
+      if (isPaused) {
+        document.getElementById('pauseResume').innerHTML = '<i class="fas fa-play"></i> متابعة';
+      } else {
+        document.getElementById('pauseResume').innerHTML = '<i class="fas fa-pause"></i> إيقاف';
+      }
+    }
+
+    function exitFocusMode() {
+      clearInterval(timerInterval);
+      document.getElementById('focusMode').style.display = 'none';
+      
+      if (currentLessonIndex !== -1 && seconds > 0) {
+        // تحديث وقت الدرس الحالي
+        const currentTime = lessons[currentLessonIndex].time;
+        let totalSeconds = 0;
+        
+        if (currentTime && currentTime !== '00:00:00') {
+          const parts = currentTime.split(':');
+          totalSeconds = parseInt(parts[0]) * 3600 + parseInt(parts[1]) * 60 + parseInt(parts[2]);
+        }
+        
+        totalSeconds += seconds;
+        lessons[currentLessonIndex].time = formatTime(totalSeconds);
+        
+        // التحقق من إنجاز ساعة متواصلة
+        if (seconds >= 3600 && !achievements[3].earned) {
+          achievements[3].earned = true;
+          showNotification(`🎉 لقد كسبت إنجاز "${achievements[3].name}"!`, 'warning');
+        }
+        
+        render();
+        showNotification(`تمت دراسة الدرس لمدة ${formatTime(seconds)}`);
+      }
+      
+      currentLessonIndex = -1;
+      seconds = 0;
+    }
+
+    function exportData() {
+      const data = {
+        lessons: lessons,
+        exportedAt: new Date().toISOString()
+      };
+      
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'study-tracker-data.json';
+      a.click();
+      showNotification('تم تصدير البيانات بنجاح');
+    }
+
+    function importData() {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = '.json';
+      
+      input.onchange = e => {
+        const file = e.target.files[0];
+        const reader = new FileReader();
+        
+        reader.onload = event => {
+          try {
+            const data = JSON.parse(event.target.result);
+            
+            if (data.lessons && Array.isArray(data.lessons)) {
+              if (confirm('هل تريد استبدال البيانات الحالية بالبيانات المستوردة؟')) {
+                lessons = data.lessons;
+                render();
+                showNotification('تم استيراد البيانات بنجاح');
+              }
+            } else {
+              showNotification('ملف غير صالح', 'danger');
+            }
+          } catch (error) {
+            showNotification('خطأ في قراءة الملف', 'danger');
+          }
+        };
+        
+        reader.readAsText(file);
+      };
+      
+      input.click();
+    }
+
+    function clearAll() {
+      if (confirm('هل أنت متأكد من حذف جميع الدروس؟ لا يمكن التراجع عن هذا الإجراء.')) {
+        lessons = [];
+        render();
+        showNotification('تم حذف جميع الدروس');
+      }
+    }
+
+    function updateChart() {
+      const done = lessons.filter(l => l.done).length;
+      const total = lessons.length;
+      const remain = total - done;
+      const percentage = total > 0 ? Math.round((done / total) * 100) : 0;
+      
+      // تدمير الرسم البياني القديم إذا كان موجودًا
+      if (window.progressChart instanceof Chart) {
+        window.progressChart.destroy();
+      }
+      
+      const ctx = document.getElementById('progressChart');
+      window.progressChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['مكتمل', 'قيد الدراسة'],
+          datasets: [{ 
+            data: [done, remain], 
+            backgroundColor: ['#4cc9f0', '#4361ee'],
+            borderWidth: 0,
+            hoverOffset: 10
+          }]
+        },
+        options: { 
+          responsive: true, 
+          maintainAspectRatio: false,
+          plugins: { 
+            legend: { 
+              position: 'bottom',
+              rtl: true,
+              labels: {
+                font: {
+                  family: 'Tajawal, Cairo, sans-serif',
+                  size: 14
+                },
+                padding: 20
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  const label = context.label || '';
+                  const value = context.raw || 0;
+                  const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                  const percentage = Math.round((value / total) * 100);
+                  return `${label}: ${value} (${percentage}%)`;
+                }
+              }
+            }
+          },
+          cutout: '70%'
+        }
+      });
+    }
+
+    function toggleDarkMode() {
+      const currentTheme = document.body.getAttribute('data-theme');
+      const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+      
+      document.body.setAttribute('data-theme', newTheme);
+      document.getElementById('darkMode').innerHTML = newTheme === 'light' ? 
+        '<i class="fas fa-moon"></i> الوضع الليلي' : 
+        '<i class="fas fa-sun"></i> الوضع النهاري';
+      
+      localStorage.setItem('theme', newTheme);
+    }
+
+    function setFilter(filter) {
+      currentFilter = filter;
+      
+      // تحديث حالة الأزرار
+      const filterAll = document.getElementById('filterAll');
+      const filterActive = document.getElementById('filterActive');
+      const filterCompleted = document.getElementById('filterCompleted');
+      
+      [filterAll, filterActive, filterCompleted].forEach(btn => {
+        btn.classList.remove('btn-primary');
+        btn.classList.add('btn-outline-primary');
+      });
+      
+      if (filter === 'all') filterAll.classList.replace('btn-outline-primary', 'btn-primary');
+      if (filter === 'active') filterActive.classList.replace('btn-outline-primary', 'btn-primary');
+      if (filter === 'completed') filterCompleted.classList.replace('btn-outline-primary', 'btn-primary');
+      
+      render();
+    }
+
+    function searchLessons() {
+      currentSearch = document.getElementById('searchInput').value.trim();
+      render();
+    }
+
+    function getNewQuote() {
+      const q = quotes[Math.floor(Math.random() * quotes.length)];
+      document.getElementById('quote').textContent = q;
+    }
+
+    function getNewMotivation() {
+      const m = motivationQuotes[Math.floor(Math.random() * motivationQuotes.length)];
+      document.getElementById('motivationText').textContent = m;
+      showNotification('تم تغيير العبارة التحفيزية!', 'success');
+    }
+
+    // تهيئة الأحداث
+    function init() {
+      // تحميل السمة المحفوظة
+      const savedTheme = localStorage.getItem('theme') || 'light';
+      document.body.setAttribute('data-theme', savedTheme);
+      document.getElementById('darkMode').innerHTML = savedTheme === 'light' ? 
+        '<i class="fas fa-moon"></i> الوضع الليلي' : 
+        '<i class="fas fa-sun"></i> الوضع النهاري';
+      
+      // تحميل الإنجازات المحفوظة
+      const savedAchievements = localStorage.getItem('achievements');
+      if (savedAchievements) {
+        const parsed = JSON.parse(savedAchievements);
+        parsed.forEach((a, i) => {
+          if (achievements[i]) achievements[i].earned = a.earned;
+        });
+      }
+      
+      // تعيين الأحداث - تم إصلاح المشكلة هنا
+      document.getElementById('addLesson').addEventListener('click', addLesson);
+      document.getElementById('quickAddBtn').addEventListener('click', () => {
+        new bootstrap.Modal(document.getElementById('quickAddModal')).show();
+      });
+      document.getElementById('quickAddConfirm').addEventListener('click', quickAddLesson);
+      document.getElementById('exportData').addEventListener('click', exportData);
+      document.getElementById('importData').addEventListener('click', importData);
+      document.getElementById('clearAll').addEventListener('click', clearAll);
+      document.getElementById('darkMode').addEventListener('click', toggleDarkMode);
+      document.getElementById('exitFocus').addEventListener('click', exitFocusMode);
+      document.getElementById('pauseResume').addEventListener('click', pauseResumeTimer);
+      document.getElementById('newQuote').addEventListener('click', getNewQuote);
+      document.getElementById('newMotivation').addEventListener('click', getNewMotivation);
+      
+      document.getElementById('filterAll').addEventListener('click', () => setFilter('all'));
+      document.getElementById('filterActive').addEventListener('click', () => setFilter('active'));
+      document.getElementById('filterCompleted').addEventListener('click', () => setFilter('completed'));
+      
+      document.getElementById('searchInput').addEventListener('input', searchLessons);
+      
+      // إدخال بالضغط على Enter
+      document.getElementById('lessonInput').addEventListener('keypress', e => {
+        if (e.key === 'Enter') addLesson();
+      });
+      
+      document.getElementById('quickLessonInput').addEventListener('keypress', e => {
+        if (e.key === 'Enter') quickAddLesson();
+      });
+      
+      // التهيئة الأولية
+      setFilter('all');
+      render();
+      renderAchievements();
+      getNewMotivation();
+    }
+
+    // حفظ الإنجازات عند الخروج
+    window.addEventListener('beforeunload', () => {
+      localStorage.setItem('achievements', JSON.stringify(achievements));
+    });
+
+    // بدء التطبيق
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
